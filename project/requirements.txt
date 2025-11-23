@@ -1,0 +1,18 @@
+# FBME Simulation Workflow System - Requirements
+
+# Web Framework
+flask>=2.3.0
+
+# Cryptography
+cryptography>=41.0.0
+
+# Scientific Computing (for graphs and benchmarks)
+numpy>=1.24.0
+matplotlib>=3.7.0
+
+# Testing
+pytest>=7.4.0
+pytest-cov>=4.1.0
+
+# Optional: For better performance
+# pycryptodome>=3.19.0

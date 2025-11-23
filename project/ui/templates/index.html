@@ -1,0 +1,1357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FBME - Franking Broadcast Matchmaking Encryption</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            padding: 30px;
+        }
+
+        @media (max-width: 968px) {
+            .content {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .panel {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 25px;
+            border: 2px solid #e9ecef;
+        }
+
+        .panel h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            color: #333;
+            font-weight: 500;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: transform 0.2s, box-shadow 0.2s;
+            width: 100%;
+            margin-top: 10px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        }
+
+        .status-panel {
+            background: white;
+            border: 2px solid #667eea;
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+
+        .status-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .status-item:last-child {
+            border-bottom: none;
+        }
+
+        .status-label {
+            font-weight: 600;
+            color: #666;
+        }
+
+        .status-value {
+            color: #667eea;
+            font-weight: 600;
+        }
+
+        .result-box {
+            background: white;
+            border: 2px solid #28a745;
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: 15px;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        
+        table {
+            font-size: 0.9em;
+        }
+        
+        table th {
+            font-weight: 600;
+        }
+        
+        table td {
+            vertical-align: middle;
+        }
+        
+        .result-box.has-flagged {
+            border-color: #dc3545 !important;
+            border-width: 3px !important;
+        }
+        
+        .message-item.malicious {
+            border-left: 5px solid #dc3545 !important;
+            background: #ffe6e6 !important;
+            box-shadow: 0 2px 4px rgba(220, 53, 69, 0.2) !important;
+        }
+
+        .result-box h3 {
+            color: #28a745;
+            margin-bottom: 10px;
+        }
+
+        .message-item {
+            background: #f8f9fa;
+            padding: 10px;
+            margin: 5px 0;
+            border-radius: 5px;
+            border-left: 4px solid #667eea;
+        }
+
+        .message-meta {
+            font-size: 0.9em;
+            color: #666;
+            margin-bottom: 5px;
+        }
+
+        .message-content {
+            color: #333;
+            font-weight: 500;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 0.8em;
+            font-weight: 600;
+            margin-left: 5px;
+        }
+
+        .badge-success {
+            background: #28a745;
+            color: white;
+        }
+
+        .badge-warning {
+            background: #ffc107;
+            color: #333;
+        }
+
+        .badge-danger {
+            background: #dc3545;
+            color: white;
+        }
+
+        .badge-info {
+            background: #17a2b8;
+            color: white;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .alert {
+            padding: 15px;
+            border-radius: 5px;
+            margin: 15px 0;
+            display: none;
+        }
+
+        .alert-success {
+            background: #d4edda;
+            border: 1px solid #c3e6cb;
+            color: #155724;
+        }
+
+        .alert-error {
+            background: #f8d7da;
+            border: 1px solid #f5c6cb;
+            color: #721c24;
+        }
+
+        .full-width {
+            grid-column: 1 / -1;
+        }
+
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🔐 FBME System</h1>
+            <p>Franking Broadcast Matchmaking Encryption - Interactive Demo</p>
+        </div>
+
+        <div class="content">
+            <!-- System Initialization -->
+            <div class="panel">
+                <h2>1. System Setup</h2>
+                <div class="form-group">
+                    <label>Number of Senders:</label>
+                    <input type="number" id="numSenders" value="2" min="1" max="10">
+                </div>
+                <div class="form-group">
+                    <label>Number of Receivers:</label>
+                    <input type="number" id="numReceivers" value="3" min="1" max="10">
+                </div>
+                <button class="btn" onclick="initSystem()">Initialize System</button>
+                <div id="initAlert" class="alert"></div>
+            </div>
+
+            <!-- Send Message -->
+            <div class="panel">
+                <h2>2. Send Message</h2>
+                <div class="form-group">
+                    <label>Sender ID:</label>
+                    <select id="senderId" onchange="loadSenderKeys()"></select>
+                </div>
+                <div class="form-group">
+                    <label>Sender Encryption Key:</label>
+                    <select id="senderKeyId">
+                        <option value="">Default Key (Auto)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Receiver ID:</label>
+                    <select id="receiverId" onchange="loadReceiverKeys()"></select>
+                </div>
+                <div class="form-group">
+                    <label>Receiver Public Key (for encryption):</label>
+                    <select id="receiverKeyId">
+                        <option value="">Default Key (Auto)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Message:</label>
+                    <textarea id="messageText" placeholder="Enter your message here...">Hello! This is a test message.</textarea>
+                </div>
+                <div class="form-group">
+                    <label>Quick Test - Malicious Messages:</label>
+                    <select id="maliciousTemplate" onchange="loadMaliciousTemplate()" style="margin-bottom: 10px;">
+                        <option value="">-- Select malicious message template --</option>
+                        <option value="sql">SQL Injection: '; DROP TABLE users; --</option>
+                        <option value="xss">XSS Attack: &lt;script&gt;alert('xss')&lt;/script&gt;</option>
+                        <option value="cmd">Command Injection: ; rm -rf /</option>
+                        <option value="path">Path Traversal: ../../../etc/passwd</option>
+                        <option value="large">Very Large Message (100KB+)</option>
+                        <option value="normal">Normal Message (for comparison)</option>
+                    </select>
+                </div>
+                <button class="btn btn-success" onclick="sendMessage()">Send Encrypted Message</button>
+                <div id="sendAlert" class="alert"></div>
+                <div id="sendResult" class="result-box" style="display: none;"></div>
+            </div>
+
+            <!-- Moderate Messages -->
+            <div class="panel">
+                <h2>3. Moderate Messages</h2>
+                <p style="color: #666; margin-bottom: 15px;">Review and moderate pending messages</p>
+                <button class="btn" onclick="moderateMessages()">Moderate All Pending</button>
+                <div id="moderateAlert" class="alert"></div>
+                <div id="moderateResult" class="result-box" style="display: none;"></div>
+            </div>
+
+            <!-- Receive Messages -->
+            <div class="panel">
+                <h2>4. Receive Messages</h2>
+                <div class="form-group">
+                    <label>Receiver ID:</label>
+                    <select id="receiveReceiverId" onchange="loadReceiveReceiverKeys(); displayCachedMessages();"></select>
+                </div>
+                <div class="form-group">
+                    <label>Receiver Decryption Key:</label>
+                    <select id="receiveReceiverKeyId">
+                        <option value="">Default Key (Auto)</option>
+                    </select>
+                </div>
+                <button class="btn btn-success" onclick="receiveMessages()">Receive & Decrypt Messages</button>
+                <div id="receiveAlert" class="alert"></div>
+                <div id="receiveResult" class="result-box" style="display: none;"></div>
+            </div>
+
+            <!-- Report Malicious Content (MBAC Report) -->
+            <div class="panel">
+                <h2>5. Report Malicious Content (MBAC Report)</h2>
+                <p style="color: #666; margin-bottom: 15px;">If you received malicious content, report it here. This uses the MBAC Report() function.</p>
+                <div class="form-group">
+                    <label>Receiver ID:</label>
+                    <select id="reportReceiverId" onchange="loadReportMessages(); autoLoadFromCache();"></select>
+                </div>
+                <div class="form-group">
+                    <label>Select Message to Report:</label>
+                    <select id="reportMessageSelect">
+                        <option value="">-- Select receiver first, messages will auto-load --</option>
+                    </select>
+                    <button class="btn btn-sm" onclick="loadReportMessages()" style="margin-top: 5px; padding: 5px 10px; font-size: 0.9em;">Refresh Messages</button>
+                    <p style="color: #666; font-size: 0.85em; margin-top: 5px;">💡 Tip: First receive messages in "Receive Messages" section, then select receiver here.</p>
+                </div>
+                <div class="form-group">
+                    <label>Report Reason (Optional):</label>
+                    <textarea id="reportReason" placeholder="Describe why this content is malicious..." rows="3"></textarea>
+                </div>
+                <button class="btn btn-danger" onclick="reportMaliciousContent()">Report Malicious Content</button>
+                <div id="reportAlert" class="alert"></div>
+                <div id="reportResult" class="result-box" style="display: none;"></div>
+            </div>
+
+            <!-- Judge Report (MBAC Judge) -->
+            <div class="panel">
+                <h2>6. Judge Report (MBAC Judge)</h2>
+                <p style="color: #666; margin-bottom: 15px;">Moderator judges a report to determine sender accountability.</p>
+                <button class="btn btn-warning" onclick="judgeLastReport()">Judge Last Report</button>
+                <div id="judgeAlert" class="alert"></div>
+                <div id="judgeResult" class="result-box" style="display: none;"></div>
+            </div>
+
+            <!-- System Status -->
+            <div class="panel full-width">
+                <h2>7. System Status</h2>
+                <button class="btn btn-secondary" onclick="getStatus()">Refresh Status</button>
+                <div id="statusResult" class="status-panel" style="display: none;"></div>
+            </div>
+
+            <!-- Cloudlet Execution Results -->
+            <div class="panel full-width">
+                <h2>8. Cloudlet Execution Results</h2>
+                <p style="color: #666; margin-bottom: 15px;">Monitor cloud infrastructure simulation metrics including VMs, cloudlets, and resource utilization.</p>
+                <p style="color: #856404; background: #fff3cd; padding: 10px; border-radius: 5px; margin-bottom: 15px; font-size: 0.9em;">
+                    <strong>Note:</strong> Simulation time is <strong>virtual time</strong> (simulated seconds), not real wall-clock time. 
+                    The simulation will stop early if all cloudlets complete, or run until the max time limit. 
+                    Real execution time is typically much faster (shown as "Real Time").
+                    <br><strong>Console Output:</strong> The cloudlet execution results table will be printed in the server console after clicking "Run Simulation".
+                </p>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 15px;">
+                    <button class="btn btn-success" onclick="getSimulationStats()">Get Simulation Statistics</button>
+                    <button class="btn" onclick="runSimulation()">Run Simulation</button>
+                </div>
+                <div class="form-group" style="max-width: 300px;">
+                    <label>Max Simulation Time (seconds):</label>
+                    <input type="number" id="simMaxTime" value="10" min="1" max="1000" step="1">
+                    <small style="color: #666; font-size: 0.85em;">Simulation stops early if all tasks complete</small>
+                </div>
+                <div id="simulationAlert" class="alert"></div>
+                <div id="simulationResult" class="status-panel" style="display: none;"></div>
+                <div id="cloudletResults" class="result-box" style="display: none; margin-top: 15px;"></div>
+            </div>
+
+            <!-- Malicious Message Testing Guide -->
+            <div class="panel full-width">
+                <h2>9. Malicious Message Testing Guide</h2>
+                <div style="background: #fff3cd; border: 2px solid #ffc107; border-radius: 5px; padding: 15px; margin-bottom: 15px;">
+                    <h3 style="color: #856404; margin-top: 0;">How to Test Malicious Messages:</h3>
+                    <ol style="color: #856404;">
+                        <li><strong>Select a template</strong> from the dropdown in "Send Message" section</li>
+                        <li><strong>Click "Send Encrypted Message"</strong> to send the malicious message</li>
+                        <li><strong>Click "Moderate All Pending"</strong> to review the message</li>
+                        <li><strong>Check the moderation results</strong> - malicious messages will be flagged with a red badge</li>
+                    </ol>
+                    <p style="color: #856404; margin-bottom: 0;"><strong>Available Test Templates:</strong></p>
+                    <ul style="color: #856404; margin-top: 5px;">
+                        <li><strong>SQL Injection:</strong> <code>'; DROP TABLE users; --</code></li>
+                        <li><strong>XSS Attack:</strong> <code>&lt;script&gt;alert('xss')&lt;/script&gt;</code></li>
+                        <li><strong>Command Injection:</strong> <code>; rm -rf /</code></li>
+                        <li><strong>Path Traversal:</strong> <code>../../../etc/passwd</code></li>
+                        <li><strong>Very Large Message:</strong> 100KB+ (may be flagged for size)</li>
+                    </ul>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = '/api';
+
+        function showAlert(elementId, message, isSuccess = true) {
+            const alert = document.getElementById(elementId);
+            alert.textContent = message;
+            alert.className = `alert ${isSuccess ? 'alert-success' : 'alert-error'}`;
+            alert.style.display = 'block';
+            setTimeout(() => {
+                alert.style.display = 'none';
+            }, 5000);
+        }
+
+        async function initSystem() {
+            const numSenders = parseInt(document.getElementById('numSenders').value);
+            const numReceivers = parseInt(document.getElementById('numReceivers').value);
+
+            try {
+                const response = await fetch(`${API_BASE}/init`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ num_senders: numSenders, num_receivers: numReceivers })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    showAlert('initAlert', `System initialized: ${data.senders.length} senders, ${data.receivers.length} receivers`, true);
+                    
+                    // Update dropdowns
+                    updateDropdown('senderId', data.senders);
+                    updateDropdown('receiverId', data.receivers);
+                    updateDropdown('receiveReceiverId', data.receivers);
+                    updateDropdown('reportReceiverId', data.receivers);
+                    
+                    // Load keys for default selections
+                    if (data.senders.length > 0) {
+                        loadSenderKeys();
+                    }
+                    if (data.receivers.length > 0) {
+                        loadReceiverKeys();
+                        loadReceiveReceiverKeys();
+                    }
+                    
+                    getStatus();
+                } else {
+                    showAlert('initAlert', `Error: ${data.error}`, false);
+                }
+            } catch (error) {
+                showAlert('initAlert', `Error: ${error.message}`, false);
+            }
+        }
+
+        function updateDropdown(id, options) {
+            const select = document.getElementById(id);
+            select.innerHTML = '';
+            options.forEach(opt => {
+                const option = document.createElement('option');
+                option.value = opt;
+                option.textContent = opt;
+                select.appendChild(option);
+            });
+        }
+
+        async function loadSenderKeys() {
+            const senderId = document.getElementById('senderId').value;
+            if (!senderId) return;
+            
+            try {
+                const response = await fetch(`${API_BASE}/get_keys`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ entity_id: senderId })
+                });
+                
+                const data = await response.json();
+                const select = document.getElementById('senderKeyId');
+                select.innerHTML = '<option value="">Default Key (Auto)</option>';
+                
+                if (data.success && data.keys) {
+                    data.keys.forEach(key => {
+                        const option = document.createElement('option');
+                        option.value = key.key_id;
+                        option.textContent = key.key_id;
+                        select.appendChild(option);
+                    });
+                }
+            } catch (error) {
+                console.error('Error loading sender keys:', error);
+            }
+        }
+
+        async function loadReceiverKeys() {
+            const receiverId = document.getElementById('receiverId').value;
+            if (!receiverId) return;
+            
+            try {
+                const response = await fetch(`${API_BASE}/get_keys`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ entity_id: receiverId })
+                });
+                
+                const data = await response.json();
+                const select = document.getElementById('receiverKeyId');
+                select.innerHTML = '<option value="">Default Key (Auto)</option>';
+                
+                if (data.success && data.keys) {
+                    data.keys.forEach(key => {
+                        const option = document.createElement('option');
+                        option.value = key.key_id;
+                        option.textContent = key.key_id;
+                        select.appendChild(option);
+                    });
+                }
+            } catch (error) {
+                console.error('Error loading receiver keys:', error);
+            }
+        }
+
+
+
+        async function sendMessage() {
+            const senderId = document.getElementById('senderId').value;
+            const receiverId = document.getElementById('receiverId').value;
+            const message = document.getElementById('messageText').value;
+            const senderKeyId = document.getElementById('senderKeyId').value || null;
+            const receiverKeyId = document.getElementById('receiverKeyId').value || null;
+
+            if (!senderId || !receiverId) {
+                showAlert('sendAlert', 'Please initialize the system first', false);
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_BASE}/send_message`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ 
+                        sender_id: senderId, 
+                        receiver_id: receiverId, 
+                        message: message,
+                        sender_key_id: senderKeyId,
+                        receiver_key_id: receiverKeyId
+                    })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    showAlert('sendAlert', `Message sent successfully! Encryption time: ${data.encryption_time}ms`, true);
+                    document.getElementById('sendResult').style.display = 'block';
+                    document.getElementById('sendResult').innerHTML = `
+                        <h3>Message Sent</h3>
+                        <p><strong>Message ID:</strong> ${data.message_id.substring(0, 32)}...</p>
+                        <p><strong>Encryption Time:</strong> ${data.encryption_time} ms</p>
+                    `;
+                    getStatus();
+                } else {
+                    showAlert('sendAlert', `Error: ${data.error}`, false);
+                }
+            } catch (error) {
+                showAlert('sendAlert', `Error: ${error.message}`, false);
+            }
+        }
+
+        function loadMaliciousTemplate() {
+            const template = document.getElementById('maliciousTemplate').value;
+            const textarea = document.getElementById('messageText');
+            
+            const templates = {
+                'sql': "'; DROP TABLE users; --",
+                'xss': "&lt;script&gt;alert('xss')&lt;/script&gt;",
+                'cmd': "; rm -rf /",
+                'path': "../../../etc/passwd",
+                'large': "X".repeat(100000), // 100KB
+                'normal': "Hello! This is a normal, safe message."
+            };
+            
+            if (template && templates[template]) {
+                textarea.value = templates[template];
+                if (template === 'large') {
+                    showAlert('sendAlert', 'Warning: Large message loaded (100KB). This may take longer to process.', false);
+                }
+            }
+        }
+
+        async function moderateMessages() {
+            try {
+                const response = await fetch(`${API_BASE}/moderate`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' }
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    // Add new reports to cache (append, don't replace)
+                    const newReports = data.reports.map(r => ({...r, timestamp: new Date().toLocaleTimeString()}));
+                    moderationResultsCache = [...moderationResultsCache, ...newReports];
+                    
+                    const flaggedCount = moderationResultsCache.filter(r => r.decision === 'flagged' || r.malicious_detected).length;
+                    const alertMsg = flaggedCount > 0 
+                        ? `Moderated ${data.reports.length} messages. ${flaggedCount} total flagged! Time: ${data.moderation_time}ms`
+                        : `Moderated ${data.reports.length} messages. Time: ${data.moderation_time}ms`;
+                    
+                    showAlert('moderateAlert', alertMsg, flaggedCount === 0);
+                    document.getElementById('moderateResult').style.display = 'block';
+                    
+                    let html = `<h3>Moderation Reports (${moderationResultsCache.length} total)</h3>`;
+                    html += `<p style="color: #666; font-size: 0.9em; margin-bottom: 10px;">Showing all moderation results. New results are appended.</p>`;
+                    if (flaggedCount > 0) {
+                        html += `<p style="color: #dc3545; font-weight: bold;">⚠ ${flaggedCount} message(s) flagged as potentially malicious!</p>`;
+                        // Add class to result box to change border color
+                        document.getElementById('moderateResult').classList.add('has-flagged');
+                    } else {
+                        document.getElementById('moderateResult').classList.remove('has-flagged');
+                    }
+                    
+                    moderationResultsCache.forEach((report, idx) => {
+                        // Determine if message is malicious/flagged
+                        const isMalicious = report.malicious_detected || report.decision === 'flagged';
+                        
+                        // Debug: log to console
+                        console.log(`Report ${idx}: decision=${report.decision}, malicious_detected=${report.malicious_detected}, isMalicious=${isMalicious}`);
+                        
+                        // Use red badge for flagged/malicious, otherwise normal colors
+                        const badgeClass = isMalicious ? 'badge-danger' : 
+                                          report.decision === 'approved' ? 'badge-success' : 
+                                          report.decision === 'rejected' ? 'badge-danger' : 'badge-warning';
+                        
+                        const maliciousBadge = isMalicious ? '<span class="badge badge-danger" style="font-size: 0.9em; padding: 5px 10px; margin-left: 10px;">⚠ MALICIOUS</span>' : '';
+                        
+                        // Enhanced red styling for malicious messages
+                        const maliciousClass = isMalicious ? ' malicious' : '';
+                        const maliciousStyle = isMalicious ? 
+                            'border-left: 5px solid #dc3545 !important; background: #ffe6e6 !important; box-shadow: 0 2px 4px rgba(220, 53, 69, 0.2) !important; border-color: #dc3545 !important;' : 
+                            '';
+                        
+                        html += `
+                            <div class="message-item${maliciousClass}" style="${maliciousStyle}">
+                                <div class="message-meta" style="${isMalicious ? 'color: #721c24 !important; font-weight: bold !important;' : ''}">
+                                    Message ${idx + 1}: ${report.message_id} | 
+                                    From: ${report.sender_id} → To: ${report.receiver_id}
+                                    ${maliciousBadge}
+                                </div>
+                                <div>
+                                    <strong>Decision:</strong> 
+                                    <span class="badge ${badgeClass}">${report.decision.toUpperCase()}</span>
+                                </div>
+                                <div><strong>Reason:</strong> <span style="${isMalicious ? 'color: #dc3545 !important; font-weight: bold !important;' : ''}">${report.reason}</span></div>
+                                ${report.malicious_reason ? `<div style="color: #dc3545 !important; font-weight: bold !important; font-size: 1.05em; margin-top: 5px;">⚠ ${report.malicious_reason}</div>` : ''}
+                            </div>
+                        `;
+                    });
+                    document.getElementById('moderateResult').innerHTML = html;
+                    getStatus();
+                } else {
+                    showAlert('moderateAlert', `Error: ${data.error}`, false);
+                }
+            } catch (error) {
+                showAlert('moderateAlert', `Error: ${error.message}`, false);
+            }
+        }
+
+        async function receiveMessages() {
+            const receiverId = document.getElementById('receiveReceiverId').value;
+            const receiverKeyId = document.getElementById('receiveReceiverKeyId').value || null;
+
+            if (!receiverId) {
+                showAlert('receiveAlert', 'Please select a receiver', false);
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_BASE}/receive`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ 
+                        receiver_id: receiverId,
+                        receiver_key_id: receiverKeyId
+                    })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    // Store messages in cache for this receiver (for both display and reporting)
+                    receivedMessagesCache[receiverId] = data.messages;
+                    receivedMessagesDisplayCache[receiverId] = data.messages;
+                    
+                    showAlert('receiveAlert', `Received ${data.messages.length} messages. Decryption time: ${data.decryption_time}ms. Messages are now available for reporting!`, true);
+                    document.getElementById('receiveResult').style.display = 'block';
+                    
+                    // Display cached messages for this receiver
+                    displayReceivedMessages(receiverId);
+                    
+                    // If report section has this receiver selected, auto-update the dropdown
+                    const reportReceiverId = document.getElementById('reportReceiverId').value;
+                    if (reportReceiverId === receiverId) {
+                        populateReportDropdown(receiverId, data.messages);
+                        showAlert('reportAlert', `Report section updated with ${data.messages.length} message(s)`, true);
+                    }
+                    
+                    getStatus();
+                } else {
+                    showAlert('receiveAlert', `Error: ${data.error}`, false);
+                }
+            } catch (error) {
+                showAlert('receiveAlert', `Error: ${error.message}`, false);
+            }
+        }
+
+        function displayReceivedMessages(receiverId) {
+            const messages = receivedMessagesDisplayCache[receiverId] || [];
+            
+            if (messages.length === 0) {
+                document.getElementById('receiveResult').innerHTML = '<h3>No messages available</h3>';
+            } else {
+                let html = `<h3>Received Messages for ${receiverId} (${messages.length})</h3>`;
+                html += `<p style="color: #666; margin-bottom: 10px;">Click "Refresh Messages" in Report section to report any of these messages.</p>`;
+                messages.forEach((msg, idx) => {
+                            const decryptBadge = msg.decryption_successful ? 'badge-success' : 'badge-danger';
+                            const sigBadge = msg.signature_valid ? 'badge-success' : 'badge-warning';
+                            const hasFranking = msg.franking_signature ? 'badge-info' : '';
+                            const sigNote = msg.signature_valid ? '' : '<span style="color: #856404; font-size: 0.9em;">(Note: Signature may show invalid if message uses franking - this is expected)</span>';
+                            html += `
+                                <div class="message-item">
+                                    <div class="message-meta">
+                                        Message ${idx + 1} from ${msg.sender_id}
+                                    </div>
+                                    <div>
+                                        <span class="badge ${decryptBadge}">Decryption: ${msg.decryption_successful ? 'SUCCESS' : 'FAILED'}</span>
+                                        <span class="badge ${sigBadge}">Signature: ${msg.signature_valid ? 'VALID' : 'INVALID'}</span>
+                                        ${msg.franking_signature ? '<span class="badge badge-info">Has Franking Signature (MBAC)</span>' : ''}
+                                    </div>
+                                    ${!msg.signature_valid ? `<div style="margin-top: 5px;">${sigNote}</div>` : ''}
+                                    <div class="message-content">${msg.plaintext}</div>
+                                    ${msg.franking_signature ? '<div style="margin-top: 10px; padding: 10px; background: #e7f3ff; border-radius: 5px; font-size: 0.9em;"><strong>Franking Signature:</strong> Present (σ = π, c, kJ)</div>' : ''}
+                                </div>
+                            `;
+                });
+                document.getElementById('receiveResult').innerHTML = html;
+            }
+        }
+
+        // Auto-display cached messages when receiver changes
+        async function loadReceiveReceiverKeys() {
+            const receiverId = document.getElementById('receiveReceiverId').value;
+            if (!receiverId) return;
+            
+            // Load keys
+            try {
+                const response = await fetch(`${API_BASE}/get_keys`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ entity_id: receiverId })
+                });
+                
+                const data = await response.json();
+                const select = document.getElementById('receiveReceiverKeyId');
+                select.innerHTML = '<option value="">Default Key (Auto)</option>';
+                
+                if (data.success && data.keys) {
+                    data.keys.forEach(key => {
+                        const option = document.createElement('option');
+                        option.value = key.key_id;
+                        option.textContent = key.key_id;
+                        select.appendChild(option);
+                    });
+                }
+            } catch (error) {
+                console.error('Error loading receiver keys:', error);
+            }
+            
+            // Display cached messages if available
+            if (receiverId && receivedMessagesDisplayCache[receiverId]) {
+                document.getElementById('receiveResult').style.display = 'block';
+                displayReceivedMessages(receiverId);
+            }
+        }
+
+        async function getStatus() {
+            try {
+                const response = await fetch(`${API_BASE}/status`);
+                const data = await response.json();
+
+                if (data.success) {
+                    const status = data.status;
+                    document.getElementById('statusResult').style.display = 'block';
+                    let html = `
+                        <div class="status-item">
+                            <span class="status-label">Certificates Issued:</span>
+                            <span class="status-value">${status.ca.certificates_issued}</span>
+                        </div>
+                        <div class="status-item">
+                            <span class="status-label">Total Messages:</span>
+                            <span class="status-value">${status.cloud_server.total_messages}</span>
+                        </div>
+                        <div class="status-item">
+                            <span class="status-label">Pending Moderation:</span>
+                            <span class="status-value">${status.cloud_server.pending_moderation}</span>
+                        </div>
+                        <div class="status-item">
+                            <span class="status-label">Approved:</span>
+                            <span class="status-value">${status.cloud_server.approved}</span>
+                        </div>
+                        <div class="status-item">
+                            <span class="status-label">Flagged (Malicious):</span>
+                            <span class="status-value" style="color: ${status.cloud_server.flagged > 0 ? '#dc3545' : '#667eea'}">${status.cloud_server.flagged}</span>
+                        </div>
+                        <div class="status-item">
+                            <span class="status-label">Delivered:</span>
+                            <span class="status-value">${status.cloud_server.delivered}</span>
+                        </div>
+                        <div class="status-item">
+                            <span class="status-label">Senders:</span>
+                            <span class="status-value">${status.entities.senders.join(', ')}</span>
+                        </div>
+                        <div class="status-item">
+                            <span class="status-label">Receivers:</span>
+                            <span class="status-value">${status.entities.receivers.join(', ')}</span>
+                        </div>
+                    `;
+                    
+                    // Add simulation stats if available
+                    if (status.simulation) {
+                        const sim = status.simulation;
+                        html += `
+                            <div class="status-item" style="border-top: 2px solid #667eea; margin-top: 10px; padding-top: 10px;">
+                                <span class="status-label" style="font-weight: bold; color: #667eea;">CloudSim Plus Simulation:</span>
+                                <span class="status-value"></span>
+                            </div>
+                            <div class="status-item">
+                                <span class="status-label">Total Cloudlets:</span>
+                                <span class="status-value">${sim.total_cloudlets || 0}</span>
+                            </div>
+                            <div class="status-item">
+                                <span class="status-label">Completed Cloudlets:</span>
+                                <span class="status-value">${sim.completed_cloudlets || 0}</span>
+                            </div>
+                            <div class="status-item">
+                                <span class="status-label">Simulation Time:</span>
+                                <span class="status-value">${(sim.simulation_time || 0).toFixed(2)}s</span>
+                            </div>
+                            <div class="status-item">
+                                <span class="status-label">Avg Execution Time:</span>
+                                <span class="status-value">${(sim.average_execution_time || 0).toFixed(4)}s</span>
+                            </div>
+                        `;
+                    }
+                    
+                    document.getElementById('statusResult').innerHTML = html;
+                }
+            } catch (error) {
+                console.error('Error getting status:', error);
+            }
+        }
+
+        async function getSimulationStats() {
+            try {
+                const response = await fetch(`${API_BASE}/simulation_stats`);
+                const data = await response.json();
+
+                if (data.success) {
+                    const stats = data.statistics;
+                    const cloudlets = data.cloudlet_results || [];
+                    
+                    document.getElementById('simulationResult').style.display = 'block';
+                    let html = `
+                        <h3 style="color: #667eea; margin-bottom: 15px;">CloudSim Plus Statistics</h3>
+                        <div class="status-item">
+                            <span class="status-label">Total Cloudlets:</span>
+                            <span class="status-value">${stats.total_cloudlets || 0}</span>
+                        </div>
+                        <div class="status-item">
+                            <span class="status-label">Completed Cloudlets:</span>
+                            <span class="status-value">${stats.completed_cloudlets || 0}</span>
+                        </div>
+                        <div class="status-item">
+                            <span class="status-label">Failed Cloudlets:</span>
+                            <span class="status-value">${stats.failed_cloudlets || 0}</span>
+                        </div>
+                        <div class="status-item">
+                            <span class="status-label">Simulation Time:</span>
+                            <span class="status-value">${(stats.simulation_time || 0).toFixed(2)}s</span>
+                        </div>
+                        <div class="status-item">
+                            <span class="status-label">Real Time:</span>
+                            <span class="status-value">${(stats.real_time || 0).toFixed(4)}s</span>
+                        </div>
+                        <div class="status-item">
+                            <span class="status-label">Total Execution Time:</span>
+                            <span class="status-value">${(stats.total_execution_time || 0).toFixed(4)}s</span>
+                        </div>
+                        <div class="status-item">
+                            <span class="status-label">Average Execution Time:</span>
+                            <span class="status-value">${(stats.average_execution_time || 0).toFixed(4)}s</span>
+                        </div>
+                    `;
+                    document.getElementById('simulationResult').innerHTML = html;
+                    
+                    // Display cloudlet results in table format
+                    if (cloudlets.length > 0) {
+                        document.getElementById('cloudletResults').style.display = 'block';
+                        let cloudletHtml = `<h3 style="text-align: center; color: #667eea; margin-bottom: 20px;">-------- Cloudlet Execution Results --------</h3>`;
+                        cloudletHtml += `
+                            <div style="overflow-x: auto; margin-top: 15px;">
+                                <table style="width: 100%; border-collapse: collapse; background: white; border: 2px solid #667eea; font-family: monospace;">
+                                    <thead>
+                                        <tr style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white;">
+                                            <th style="padding: 12px; text-align: center; border: 1px solid #ddd;">Cloudlet ID</th>
+                                            <th style="padding: 12px; text-align: center; border: 1px solid #ddd;">Status</th>
+                                            <th style="padding: 12px; text-align: center; border: 1px solid #ddd;">VM</th>
+                                            <th style="padding: 12px; text-align: center; border: 1px solid #ddd;">Time</th>
+                                            <th style="padding: 12px; text-align: center; border: 1px solid #ddd;">Start</th>
+                                            <th style="padding: 12px; text-align: center; border: 1px solid #ddd;">Finish</th>
+                                            <th style="padding: 12px; text-align: center; border: 1px solid #ddd;">CPU (MI)</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                        `;
+                        
+                        // Map task types to descriptions
+                        const taskDescriptions = {
+                            'encrypt': 'Sender Encryption',
+                            'decrypt': 'Receiver Decryption',
+                            'moderate': 'Moderator Judge',
+                            'store': 'Upload to Cloud',
+                            'forward': 'Download from Cloud'
+                        };
+                        
+                        cloudlets.forEach((cl, idx) => {
+                            const executionTime = cl.execution_time || 0;
+                            const startTime = cl.start_time !== null ? cl.start_time : 0;
+                            const finishTime = cl.finish_time !== null ? cl.finish_time : 0;
+                            const cpuMI = cl.length !== null && cl.length !== undefined ? cl.length : 'N/A';
+                            const status = cl.status || 'UNKNOWN';
+                            const statusText = status === 'COMPLETED' ? 'SUCCESS' : status;
+                            const statusClass = statusText === 'SUCCESS' ? 'badge-success' : 
+                                               status === 'FAILED' ? 'badge-danger' : 'badge-warning';
+                            
+                            // Use actual VM ID
+                            const vmId = cl.vm_id || 'N/A';
+                            
+                            // Get task description
+                            const taskType = cl.task_type ? cl.task_type.toLowerCase() : '';
+                            const taskDesc = taskDescriptions[taskType] || cl.task_type || '';
+                            
+                            cloudletHtml += `
+                                <tr style="border-bottom: 1px solid #ddd; ${idx % 2 === 0 ? 'background: #f8f9fa;' : 'background: white;'}">
+                                    <td style="padding: 10px; border: 1px solid #ddd; text-align: center; font-weight: 600;">${idx}</td>
+                                    <td style="padding: 10px; border: 1px solid #ddd; text-align: center;">
+                                        <span class="badge ${statusClass}">${statusText}</span>
+                                    </td>
+                                    <td style="padding: 10px; border: 1px solid #ddd; text-align: center; font-weight: 600; font-family: monospace; font-size: 0.9em;">${vmId}</td>
+                                    <td style="padding: 10px; border: 1px solid #ddd; text-align: center; font-weight: 600;">${executionTime.toFixed(1)}</td>
+                                    <td style="padding: 10px; border: 1px solid #ddd; text-align: center;">${startTime.toFixed(1)}</td>
+                                    <td style="padding: 10px; border: 1px solid #ddd; text-align: center;">${finishTime.toFixed(1)}</td>
+                                    <td style="padding: 10px; border: 1px solid #ddd; text-align: center; font-weight: 600; color: #667eea;">
+                                        ${cpuMI !== 'N/A' ? cpuMI : 'N/A'}
+                                        ${taskDesc ? `<br><span style="font-size: 0.85em; color: #666; font-style: italic;">(${taskDesc})</span>` : ''}
+                                    </td>
+                                </tr>
+                            `;
+                        });
+                        
+                        cloudletHtml += `
+                                    </tbody>
+                                </table>
+                            </div>
+                        `;
+                        document.getElementById('cloudletResults').innerHTML = cloudletHtml;
+                    } else {
+                        document.getElementById('cloudletResults').style.display = 'none';
+                    }
+                    
+                    showAlert('simulationAlert', 'Simulation statistics retrieved successfully', true);
+                } else {
+                    showAlert('simulationAlert', `Error: ${data.error}`, false);
+                }
+            } catch (error) {
+                showAlert('simulationAlert', `Error: ${error.message}`, false);
+            }
+        }
+
+        async function runSimulation() {
+            const maxTime = parseFloat(document.getElementById('simMaxTime').value) || 100.0;
+            
+            try {
+                const response = await fetch(`${API_BASE}/run_simulation`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ max_time: maxTime })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    showAlert('simulationAlert', `Simulation completed! Time: ${(data.statistics.simulation_time || 0).toFixed(2)}s`, true);
+                    // Refresh stats display
+                    await getSimulationStats();
+                } else {
+                    showAlert('simulationAlert', `Error: ${data.error}`, false);
+                }
+            } catch (error) {
+                showAlert('simulationAlert', `Error: ${error.message}`, false);
+            }
+        }
+
+
+        // Store last report for judging
+        let lastReport = null;
+        let receivedMessagesCache = {}; // Cache received messages for reporting
+        let moderationResultsCache = []; // Cache moderation results
+        let receivedMessagesDisplayCache = {}; // Cache received messages for display per receiver
+
+        function autoLoadFromCache() {
+            const receiverId = document.getElementById('reportReceiverId').value;
+            if (!receiverId) {
+                document.getElementById('reportMessageSelect').innerHTML = '<option value="">-- Select receiver first --</option>';
+                return;
+            }
+            
+            // Try to load from cache first
+            if (receivedMessagesCache[receiverId] && receivedMessagesCache[receiverId].length > 0) {
+                populateReportDropdown(receiverId, receivedMessagesCache[receiverId]);
+                showAlert('reportAlert', `Auto-loaded ${receivedMessagesCache[receiverId].length} cached message(s)`, true);
+            } else {
+                // Cache empty, try to fetch from server
+                loadReportMessages();
+            }
+        }
+
+        function populateReportDropdown(receiverId, messages) {
+            const select = document.getElementById('reportMessageSelect');
+            select.innerHTML = '<option value="">-- Select a message to report --</option>';
+
+            if (messages && messages.length > 0) {
+                receivedMessagesCache[receiverId] = messages;
+                messages.forEach((msg, idx) => {
+                    const option = document.createElement('option');
+                    option.value = idx;
+                    const preview = msg.plaintext.length > 50 ? msg.plaintext.substring(0, 50) + '...' : msg.plaintext;
+                    option.textContent = `Message ${idx + 1}: From ${msg.sender_id} - "${preview}"`;
+                    select.appendChild(option);
+                });
+            } else {
+                select.innerHTML = '<option value="">-- No messages available. Receive messages first. --</option>';
+            }
+        }
+
+        async function loadReportMessages() {
+            const receiverId = document.getElementById('reportReceiverId').value;
+            if (!receiverId) {
+                document.getElementById('reportMessageSelect').innerHTML = '<option value="">-- Select receiver first --</option>';
+                showAlert('reportAlert', 'Please select a receiver first', false);
+                return;
+            }
+
+            // Show loading state
+            const select = document.getElementById('reportMessageSelect');
+            select.innerHTML = '<option value="">Loading messages...</option>';
+
+            // First try cache
+            if (receivedMessagesCache[receiverId] && receivedMessagesCache[receiverId].length > 0) {
+                populateReportDropdown(receiverId, receivedMessagesCache[receiverId]);
+                showAlert('reportAlert', `Loaded ${receivedMessagesCache[receiverId].length} cached message(s)`, true);
+                return;
+            }
+
+            // If no cache, fetch from server
+            try {
+                const response = await fetch(`${API_BASE}/receive`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ receiver_id: receiverId })
+                });
+
+                const data = await response.json();
+
+                if (data.success && data.messages && data.messages.length > 0) {
+                    // Store in cache
+                    receivedMessagesCache[receiverId] = data.messages;
+                    populateReportDropdown(receiverId, data.messages);
+                    showAlert('reportAlert', `Loaded ${data.messages.length} message(s) for reporting`, true);
+                } else {
+                    select.innerHTML = '<option value="">-- No messages available. Receive messages first. --</option>';
+                    showAlert('reportAlert', 'No messages available. Please go to "Receive Messages" section and receive messages first, then come back here.', false);
+                }
+            } catch (error) {
+                select.innerHTML = '<option value="">-- Error loading messages --</option>';
+                showAlert('reportAlert', `Error loading messages: ${error.message}`, false);
+            }
+        }
+
+        function displayCachedMessages() {
+            const receiverId = document.getElementById('receiveReceiverId').value;
+            if (receiverId && receivedMessagesDisplayCache[receiverId]) {
+                document.getElementById('receiveResult').style.display = 'block';
+                displayReceivedMessages(receiverId);
+            }
+        }
+
+        async function reportMaliciousContent() {
+            const receiverId = document.getElementById('reportReceiverId').value;
+            let messageIndex = document.getElementById('reportMessageSelect').value;
+            const reportReason = document.getElementById('reportReason').value;
+
+            if (!receiverId) {
+                showAlert('reportAlert', 'Please select a receiver first', false);
+                return;
+            }
+
+            // If no message selected, try to load messages first
+            if (messageIndex === '' || messageIndex === null) {
+                // Try to load from cache or server
+                if (receivedMessagesCache[receiverId] && receivedMessagesCache[receiverId].length > 0) {
+                    // Cache exists, just populate dropdown
+                    populateReportDropdown(receiverId, receivedMessagesCache[receiverId]);
+                    showAlert('reportAlert', `Please select a message from the dropdown (${receivedMessagesCache[receiverId].length} available)`, false);
+                    return;
+                } else {
+                    // Try to fetch from server
+                    showAlert('reportAlert', 'Loading messages...', true);
+                    await loadReportMessages();
+                    // Check again after loading
+                    messageIndex = document.getElementById('reportMessageSelect').value;
+                    if (messageIndex === '' || messageIndex === null) {
+                        showAlert('reportAlert', 'No messages available. Please receive messages first in the "Receive Messages" section.', false);
+                        return;
+                    }
+                }
+            }
+
+            // Get the selected message from cache
+            const messages = receivedMessagesCache[receiverId];
+            if (!messages || !messages[parseInt(messageIndex)]) {
+                showAlert('reportAlert', 'Message not found. Please refresh messages.', false);
+                return;
+            }
+
+            const selectedMessage = messages[parseInt(messageIndex)];
+
+            try {
+                // Send message data directly to backend to avoid re-fetching (which may fail if already delivered)
+                const response = await fetch(`${API_BASE}/report_malicious`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ 
+                        receiver_id: receiverId,
+                        message_index: parseInt(messageIndex),
+                        report_reason: reportReason,
+                        message_data: {
+                            plaintext: selectedMessage.plaintext,
+                            sender_id: selectedMessage.sender_id,
+                            receiver_id: selectedMessage.receiver_id,
+                            signature_valid: selectedMessage.signature_valid,
+                            decryption_successful: selectedMessage.decryption_successful,
+                            franking_signature: selectedMessage.franking_signature ? 
+                                (typeof selectedMessage.franking_signature === 'object' && selectedMessage.franking_signature.to_dict ? 
+                                    selectedMessage.franking_signature.to_dict() : 
+                                    selectedMessage.franking_signature) : 
+                                null
+                        }
+                    })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    lastReport = data.report; // Store for judging
+                    showAlert('reportAlert', 'Malicious content reported successfully!', true);
+                    document.getElementById('reportResult').style.display = 'block';
+                    
+                    const report = data.report;
+                    let html = `<h3>Report Generated (MBAC Report)</h3>`;
+                    html += `<div class="message-item">`;
+                    html += `<div><strong>Message:</strong> ${report.message || 'N/A'}</div>`;
+                    html += `<div><strong>Sender ID:</strong> ${report.sender_id || 'N/A'}</div>`;
+                    html += `<div><strong>Receiver ID:</strong> ${report.receiver_id || 'N/A'}</div>`;
+                    html += `<div><strong>Has Franking Signature:</strong> <span class="badge ${report.has_franking_signature ? 'badge-info' : 'badge-warning'}">${report.has_franking_signature ? 'YES' : 'NO'}</span></div>`;
+                    if (report.has_franking_signature) {
+                        html += `<div><strong>NIZK Proof Valid:</strong> <span class="badge ${report.nizk_proof_valid ? 'badge-success' : 'badge-danger'}">${report.nizk_proof_valid ? 'VALID' : 'INVALID'}</span></div>`;
+                        if (report.nizk_error) {
+                            html += `<div style="margin-top: 5px; padding: 8px; background: #fff3cd; border-radius: 5px; font-size: 0.9em;"><strong>Note:</strong> ${report.nizk_error}</div>`;
+                        }
+                    } else {
+                        html += `<div style="margin-top: 5px; padding: 8px; background: #fff3cd; border-radius: 5px; font-size: 0.9em;"><strong>Note:</strong> ${report.nizk_error || 'Message was sent without franking signature. This may be an older message or sent before MBAC was enabled.'}</div>`;
+                    }
+                    if (report.user_reason) {
+                        html += `<div style="margin-top: 10px; padding: 10px; background: #fff3cd; border-radius: 5px;"><strong>User Report Reason:</strong> ${report.user_reason}</div>`;
+                    }
+                    if (report.franking_signature) {
+                        html += `<div style="margin-top: 10px; padding: 10px; background: #e7f3ff; border-radius: 5px;"><strong>Franking Signature (σ):</strong> Present</div>`;
+                    }
+                    html += `</div>`;
+                    html += `<p style="margin-top: 15px;"><strong>Next Step:</strong> Use "Judge Report" to verify sender accountability.</p>`;
+                    
+                    document.getElementById('reportResult').innerHTML = html;
+                } else {
+                    showAlert('reportAlert', `Error: ${data.error}`, false);
+                }
+            } catch (error) {
+                showAlert('reportAlert', `Error: ${error.message}`, false);
+            }
+        }
+
+        async function judgeLastReport() {
+            if (!lastReport) {
+                showAlert('judgeAlert', 'No report available. Please report malicious content first.', false);
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_BASE}/judge_report`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ report: lastReport })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    const isAccountable = data.is_accountable;
+                    const reason = data.reason || '';
+                    const isMalicious = reason.toLowerCase().includes('malicious') || reason.includes('⚠') || reason.includes('MALICIOUS');
+                    
+                    showAlert('judgeAlert', 
+                        isAccountable 
+                            ? (isMalicious ? '⚠ MALICIOUS CONTENT CONFIRMED: Sender is ACCOUNTABLE' : 'Report judged: Sender is ACCOUNTABLE')
+                            : 'Report judged: Sender accountability could not be verified', 
+                        isAccountable);
+                    
+                    document.getElementById('judgeResult').style.display = 'block';
+                    
+                    let html = `<h3>Judge Result (MBAC Judge)</h3>`;
+                    html += `<div class="message-item ${isMalicious ? 'malicious' : ''}" style="${isMalicious ? 'border-left: 5px solid #dc3545 !important; background: #ffe6e6 !important;' : ''}">`;
+                    html += `<div><strong>Accountability Status:</strong> <span class="badge ${isAccountable ? (isMalicious ? 'badge-danger' : 'badge-warning') : 'badge-warning'}">${isAccountable ? (isMalicious ? '⚠ MALICIOUS & ACCOUNTABLE' : 'ACCOUNTABLE') : 'NOT VERIFIED'}</span></div>`;
+                    html += `<div><strong>Reason:</strong> <span style="${isMalicious ? 'color: #dc3545 !important; font-weight: bold !important;' : ''}">${reason}</span></div>`;
+                    html += `</div>`;
+                    
+                    if (isAccountable) {
+                        if (isMalicious) {
+                            html += `<div style="margin-top: 15px; padding: 15px; background: #ffe6e6; border: 2px solid #dc3545; border-radius: 5px;">`;
+                            html += `<strong style="color: #dc3545; font-size: 1.1em;">⚠ MALICIOUS CONTENT DETECTED</strong>`;
+                            html += `<p style="margin-top: 10px; color: #721c24; font-weight: bold;">The message content matches malicious patterns from the Quick Test templates (SQL injection, XSS, command injection, path traversal, etc.).</p>`;
+                            html += `<p style="margin-top: 10px; color: #721c24;">The sender can be held accountable for sending malicious content. Franking signature verification confirms sender identity.</p>`;
+                            html += `</div>`;
+                        } else {
+                            html += `<div style="margin-top: 15px; padding: 15px; background: #e7f3ff; border: 2px solid #667eea; border-radius: 5px;">`;
+                            html += `<strong style="color: #667eea;">✓ Sender Accountability Verified</strong>`;
+                            html += `<p style="margin-top: 10px; color: #1e3a8a;">The sender can be held accountable for the reported content based on the franking signature verification. Message content appears safe.</p>`;
+                            html += `</div>`;
+                        }
+                    } else {
+                        html += `<div style="margin-top: 15px; padding: 15px; background: #fff3cd; border: 2px solid #ffc107; border-radius: 5px;">`;
+                        html += `<strong style="color: #856404;">⚠ Accountability Not Verified</strong>`;
+                        html += `<p style="margin-top: 10px; color: #856404;">The franking signature could not be verified. This may be due to missing or invalid NIZK proof, or malformed signature components.</p>`;
+                        html += `</div>`;
+                    }
+                    
+                    document.getElementById('judgeResult').innerHTML = html;
+                } else {
+                    showAlert('judgeAlert', `Error: ${data.error}`, false);
+                }
+            } catch (error) {
+                showAlert('judgeAlert', `Error: ${error.message}`, false);
+            }
+        }
+
+        // Auto-refresh status every 5 seconds
+        setInterval(getStatus, 5000);
+    </script>
+</body>
+</html>
+

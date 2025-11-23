@@ -1,0 +1,38 @@
+{
+  "timestamp": "2025-11-22T13:04:59.142446",
+  "timings": {
+    "initialization": 2102.548599243164,
+    "message_sending": 97.45979309082031,
+    "moderation": 86.10820770263672,
+    "message_receiving": 13.584613800048828
+  },
+  "message_count": 30,
+  "benchmarks": {
+    "key_generation": {
+      "results": {
+        "SKGen": 167.40516666686744,
+        "RKGen": 175.46283333285828,
+        "JKGen": 206.23786666692467
+      },
+      "test_time": 1.6541306972503662
+    },
+    "sender_side": {
+      "num_receivers": 10,
+      "avg_time_seconds": 0.017399166666412686,
+      "avg_time_ms": 17.399166666412686,
+      "iterations": 3
+    },
+    "receiver_side": {
+      "num_messages": 10,
+      "avg_time_seconds": 0.015710633332976915,
+      "avg_time_ms": 15.710633332976915,
+      "iterations": 3
+    },
+    "moderator_side": {
+      "num_messages": 10,
+      "avg_time_seconds": 0.013163033333815596,
+      "avg_time_ms": 13.163033333815596,
+      "iterations": 3
+    }
+  }
+}

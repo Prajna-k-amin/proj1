@@ -1,0 +1,29 @@
+{
+  "passed": [
+    "Invalid Receiver",
+    "Tampered Signature Detection",
+    "Empty Message",
+    "Very Short Message",
+    "Special Characters Test 1",
+    "Special Characters Test 2",
+    "Special Characters Test 3",
+    "Special Characters Test 4",
+    "Special Characters Test 5",
+    "Special Characters Test 6",
+    "Wrong Receiver Protection",
+    "Replay Attack Protection",
+    "Replay Messages Received",
+    "Moderation Bypass Protection",
+    "Post-Moderation Delivery",
+    "Invalid Sender",
+    "Normal Ciphertext",
+    "Message Integrity",
+    "Rapid Sending",
+    "Rapid Moderation",
+    "Malicious Content Detection"
+  ],
+  "failed": [
+    "Large Message (100KB)"
+  ],
+  "warnings": []
+}
